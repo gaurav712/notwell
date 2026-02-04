@@ -6,6 +6,8 @@
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <libraw/libraw.h>
+#include <linux/limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +28,7 @@ static const char *font_paths[] = {
  * @return A pointer to the loaded TTF_Font, or NULL on failure.
  */
 static TTF_Font *load_system_font(float size) {
-  for (int i = 0; font_paths[i] != NULL; i++) {
+  for (int32_t i = 0; font_paths[i] != NULL; i++) {
     if (file_exists(font_paths[i])) {
       TTF_Font *font = TTF_OpenFont(font_paths[i], size);
       if (font)
@@ -56,7 +58,7 @@ UIState *ui_init(SDL_Window *window, SDL_Renderer *renderer) {
   ui->cell_padding = 10;
   ui->grid_offset_x = 0;
 
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(window, &window_width, &window_height);
   ui_recalculate_grid(ui);
 
@@ -109,7 +111,7 @@ UIState *ui_init(SDL_Window *window, SDL_Renderer *renderer) {
 void ui_free(UIState *ui) {
   if (ui) {
     if (ui->thumbnail_textures) {
-      for (int i = 0; i < ui->texture_count; i++) {
+      for (int32_t i = 0; i < ui->texture_count; i++) {
         if (ui->thumbnail_textures[i]) {
           SDL_DestroyTexture(ui->thumbnail_textures[i]);
         }
@@ -234,7 +236,7 @@ static SDL_Surface *load_surface_from_file(const char *path) {
  * @param ui The UIState pointer.
  * @param index The index of the media item.
  */
-static void load_single_thumbnail(UIState *ui, int index) {
+static void load_single_thumbnail(UIState *ui, int32_t index) {
   if (index < 0 || index >= ui->texture_count)
     return;
 
@@ -253,12 +255,12 @@ static void load_single_thumbnail(UIState *ui, int index) {
     }
 
     if (surface) {
-      int thumb_size = ui->cell_size - ui->cell_padding;
-      int orig_w = surface->w;
-      int orig_h = surface->h;
+      int32_t thumb_size = ui->cell_size - ui->cell_padding;
+      int32_t orig_w = surface->w;
+      int32_t orig_h = surface->h;
       float scale = (float)thumb_size / (orig_w > orig_h ? orig_w : orig_h);
-      int scaled_w = (int)(orig_w * scale);
-      int scaled_h = (int)(orig_h * scale);
+      int32_t scaled_w = (int)(orig_w * scale);
+      int32_t scaled_h = (int)(orig_h * scale);
       if (scaled_w < 1)
         scaled_w = 1;
       if (scaled_h < 1)
@@ -298,7 +300,7 @@ void ui_reload_thumbnails(UIState *ui) {
   pthread_mutex_lock(&ui->thumbnail_mutex);
 
   if (ui->thumbnail_textures) {
-    for (int i = 0; i < ui->texture_count; i++) {
+    for (int32_t i = 0; i < ui->texture_count; i++) {
       if (ui->thumbnail_textures[i]) {
         SDL_DestroyTexture(ui->thumbnail_textures[i]);
       }
@@ -324,38 +326,38 @@ void ui_reload_thumbnails(UIState *ui) {
  * @param ui The UIState pointer.
  */
 void ui_recalculate_grid(UIState *ui) {
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
-  int min_padding = 10;
-  int max_thumb_size = 400;
-  int min_thumb_size = 150;
+  int32_t min_padding = 10;
+  int32_t max_thumb_size = 400;
+  int32_t min_thumb_size = 150;
 
-  int target_columns = 6;
-  int available_width = window_width - (target_columns + 1) * min_padding;
-  int cell_size = available_width / target_columns;
+  int32_t target_columns = 6;
+  int32_t available_width = window_width - (target_columns + 1) * min_padding;
+  int32_t cell_size = available_width / target_columns;
 
   if (cell_size > max_thumb_size + min_padding)
     cell_size = max_thumb_size + min_padding;
   if (cell_size < min_thumb_size + min_padding)
     cell_size = min_thumb_size + min_padding;
 
-  int old_cell_size = ui->cell_size;
+  int32_t old_cell_size = ui->cell_size;
   ui->cell_size = cell_size;
   ui->cell_padding = min_padding;
 
-  int grid_width = ui->cell_size + ui->cell_padding;
+  int32_t grid_width = ui->cell_size + ui->cell_padding;
   ui->grid_columns = window_width / grid_width;
   if (ui->grid_columns < 1)
     ui->grid_columns = 1;
 
-  int total_grid_width = ui->grid_columns * grid_width;
+  int32_t total_grid_width = ui->grid_columns * grid_width;
   ui->grid_offset_x = (window_width - total_grid_width) / 2;
   if (ui->grid_offset_x < 0)
     ui->grid_offset_x = 0;
 
   if (ui->cell_size != old_cell_size && ui->thumbnail_loaded) {
-    for (int i = 0; i < ui->texture_count; i++) {
+    for (int32_t i = 0; i < ui->texture_count; i++) {
       if (ui->thumbnail_textures[i]) {
         SDL_DestroyTexture(ui->thumbnail_textures[i]);
         ui->thumbnail_textures[i] = NULL;
@@ -376,16 +378,16 @@ void ui_update_viewport(UIState *ui) {
   if (!ui->media_list || ui->media_list->count == 0)
     return;
 
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
-  int grid_width = ui->cell_size + ui->cell_padding;
-  int rows_visible = (window_height + grid_width - 1) / grid_width;
+  int32_t grid_width = ui->cell_size + ui->cell_padding;
+  int32_t rows_visible = (window_height + grid_width - 1) / grid_width;
 
-  int start_row = ui->scroll_offset / grid_width;
-  int end_row = start_row + rows_visible + 2;
+  int32_t start_row = ui->scroll_offset / grid_width;
+  int32_t end_row = start_row + rows_visible + 2;
 
-  int total_rows =
+  int32_t total_rows =
       (ui->media_list->count + ui->grid_columns - 1) / ui->grid_columns;
   if (end_row > total_rows)
     end_row = total_rows;
@@ -397,7 +399,7 @@ void ui_update_viewport(UIState *ui) {
     ui->viewport_end_index = ui->media_list->count;
   }
 
-  for (int i = ui->viewport_start_index; i < ui->viewport_end_index; i++) {
+  for (int32_t i = ui->viewport_start_index; i < ui->viewport_end_index; i++) {
     if (!ui->thumbnail_loaded[i]) {
       load_single_thumbnail(ui, i);
     }
@@ -409,7 +411,7 @@ void ui_update_viewport(UIState *ui) {
  * @param ui The UIState pointer.
  * @param scroll_y The scroll amount in the Y direction.
  */
-void ui_handle_scroll(UIState *ui, int scroll_y) {
+void ui_handle_scroll(UIState *ui, int32_t scroll_y) {
   ui->scroll_offset += scroll_y;
 
   if (ui->scroll_offset < 0) {
@@ -417,14 +419,14 @@ void ui_handle_scroll(UIState *ui, int scroll_y) {
   }
 
   if (ui->media_list) {
-    int total_rows =
+    int32_t total_rows =
         (ui->media_list->count + ui->grid_columns - 1) / ui->grid_columns;
-    int max_scroll = total_rows * (ui->cell_size + ui->cell_padding);
+    int32_t max_scroll = total_rows * (ui->cell_size + ui->cell_padding);
 
-    int window_width, window_height;
+    int32_t window_width, window_height;
     SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
-    int max_allowed = max_scroll - window_height;
+    int32_t max_allowed = max_scroll - window_height;
     if (max_allowed < 0)
       max_allowed = 0;
 
@@ -449,11 +451,11 @@ void ui_scroll_to_selection(UIState *ui) {
   if (ui->selected_index >= ui->media_list->count)
     ui->selected_index = ui->media_list->count - 1;
 
-  int row = ui->selected_index / ui->grid_columns;
-  int cell_top = row * (ui->cell_size + ui->cell_padding);
-  int cell_bottom = cell_top + ui->cell_size;
+  int32_t row = ui->selected_index / ui->grid_columns;
+  int32_t cell_top = row * (ui->cell_size + ui->cell_padding);
+  int32_t cell_bottom = cell_top + ui->cell_size;
 
-  int window_height;
+  int32_t window_height;
   SDL_GetWindowSize(ui->window, NULL, &window_height);
 
   if (cell_top < ui->scroll_offset) {
@@ -502,7 +504,7 @@ void ui_load_fullscreen_image(UIState *ui) {
   if (ui->selected_index < 0 || ui->selected_index >= ui->media_list->count)
     return;
 
-  int window_w, window_h;
+  int32_t window_w, window_h;
   SDL_GetWindowSize(ui->window, &window_w, &window_h);
 
   MediaItem *item = &ui->media_list->items[ui->selected_index];
@@ -524,8 +526,8 @@ void ui_load_fullscreen_image(UIState *ui) {
     float scale_y = (float)window_h / surface->h;
     float scale = scale_x < scale_y ? scale_x : scale_y;
 
-    int target_w = (int)(surface->w * scale);
-    int target_h = (int)(surface->h * scale);
+    int32_t target_w = (int)(surface->w * scale);
+    int32_t target_h = (int)(surface->h * scale);
     if (target_w < 1)
       target_w = 1;
     if (target_h < 1)
@@ -633,8 +635,8 @@ void ui_handle_vim_key(UIState *ui, SDL_Keycode key) {
     return;
   }
 
-  int new_selected = ui->selected_index;
-  int cols = ui->grid_columns;
+  int32_t new_selected = ui->selected_index;
+  int32_t cols = ui->grid_columns;
 
   switch (key) {
   case SDLK_H:
@@ -682,7 +684,7 @@ void ui_handle_vim_key(UIState *ui, SDL_Keycode key) {
  * @param font The TTF_Font pointer.
  * @param color The SDL_Color for the text.
  */
-static void render_text(UIState *ui, const char *text, int x, int y,
+static void render_text(UIState *ui, const char *text, int32_t x, int32_t y,
                         TTF_Font *font, SDL_Color color) {
   if (!font || !text || text[0] == '\0')
     return;
@@ -708,18 +710,18 @@ static void render_text(UIState *ui, const char *text, int x, int y,
  * @param font The TTF_Font pointer.
  * @param color The SDL_Color for the text.
  */
-static void render_text_centered(UIState *ui, const char *text, int y,
+static void render_text_centered(UIState *ui, const char *text, int32_t y,
                                  TTF_Font *font, SDL_Color color) {
   if (!font || !text || text[0] == '\0')
     return;
 
-  int window_width;
+  int32_t window_width;
   SDL_GetWindowSize(ui->window, &window_width, NULL);
 
-  int text_width, text_height;
+  int32_t text_width, text_height;
   TTF_GetStringSize(font, text, 0, &text_width, &text_height);
 
-  int x = (window_width - text_width) / 2;
+  int32_t x = (window_width - text_width) / 2;
   render_text(ui, text, x, y, font, color);
 }
 
@@ -739,7 +741,7 @@ static void draw_filename_bar(UIState *ui) {
   else
     filename = item->filepath;
 
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
   SDL_FRect bar_rect = {0, (float)(window_height - 40), (float)window_width,
@@ -747,7 +749,7 @@ static void draw_filename_bar(UIState *ui) {
   SDL_SetRenderDrawColorFloat(ui->renderer, 0.0f, 0.0f, 0.0f, 0.7f);
   SDL_RenderFillRect(ui->renderer, &bar_rect);
 
-  char info_text[512];
+  char info_text[PATH_MAX + 32];
   snprintf(info_text, sizeof(info_text), "[%d/%d] %s", ui->selected_index + 1,
            ui->media_list->count, filename);
 
@@ -766,13 +768,13 @@ static void draw_exif_overlay(UIState *ui) {
 
   MediaItem *item = &ui->media_list->items[ui->selected_index];
 
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
-  int overlay_width = 300;
-  int overlay_height = 150;
-  int overlay_x = window_width - overlay_width - 20;
-  int overlay_y = 20;
+  int32_t overlay_width = 300;
+  int32_t overlay_height = 150;
+  int32_t overlay_x = window_width - overlay_width - 20;
+  int32_t overlay_y = 20;
 
   SDL_FRect overlay_rect = {(float)overlay_x, (float)overlay_y,
                             (float)overlay_width, (float)overlay_height};
@@ -780,8 +782,8 @@ static void draw_exif_overlay(UIState *ui) {
   SDL_RenderFillRect(ui->renderer, &overlay_rect);
 
   SDL_Color fg = {235, 219, 178, 255};
-  int y_offset = overlay_y + 10;
-  int line_height = 22;
+  int32_t y_offset = overlay_y + 10;
+  int32_t line_height = 22;
 
   const char *filename = strrchr(item->filepath, '/');
   if (filename)
@@ -833,7 +835,7 @@ static void draw_exif_overlay(UIState *ui) {
  * @param ui The UIState pointer.
  */
 static void draw_fullscreen(UIState *ui) {
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
   SDL_SetRenderDrawColorFloat(ui->renderer, BACKGROUND_COLOR, 1.0f);
@@ -860,8 +862,8 @@ static void draw_fullscreen(UIState *ui) {
 
   float final_scale = base_scale * ui->zoom_level;
 
-  int scaled_width = (int)(tex_width * final_scale);
-  int scaled_height = (int)(tex_height * final_scale);
+  int32_t scaled_width = (int)(tex_width * final_scale);
+  int32_t scaled_height = (int)(tex_height * final_scale);
 
   float center_x = (float)(window_width - scaled_width) / 2 + ui->pan_x;
   float center_y = (float)(window_height - scaled_height) / 2 + ui->pan_y;
@@ -884,11 +886,11 @@ static void draw_fullscreen(UIState *ui) {
  * @param text The status text to display.
  */
 static void draw_status_text(UIState *ui, const char *text) {
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
   SDL_Color fg = {235, 219, 178, 255};
-  int y = window_height / 2 - 30;
+  int32_t y = window_height / 2 - 30;
 
   render_text_centered(ui, text, y, ui->font, fg);
 }
@@ -900,13 +902,13 @@ static void draw_status_text(UIState *ui, const char *text) {
  * @param text Optional text to display above the progress bar.
  */
 static void draw_progress_bar(UIState *ui, float progress, const char *text) {
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
-  int bar_width = 400;
-  int bar_height = 20;
-  int bar_x = (window_width - bar_width) / 2;
-  int bar_y = window_height / 2 + 20;
+  int32_t bar_width = 400;
+  int32_t bar_height = 20;
+  int32_t bar_x = (window_width - bar_width) / 2;
+  int32_t bar_y = window_height / 2 + 20;
 
   SDL_FRect bg_rect = {(float)bar_x, (float)bar_y, (float)bar_width,
                        (float)bar_height};
@@ -935,7 +937,7 @@ static void draw_progress_bar(UIState *ui, float progress, const char *text) {
  * @param ui The UIState pointer.
  */
 void ui_render(UIState *ui) {
-  int window_width, window_height;
+  int32_t window_width, window_height;
   SDL_GetWindowSize(ui->window, &window_width, &window_height);
 
   SDL_SetRenderDrawColorFloat(ui->renderer, BACKGROUND_COLOR, 1.0f);
@@ -975,25 +977,25 @@ void ui_render(UIState *ui) {
     return;
   }
 
-  int thumb_size = ui->cell_size - ui->cell_padding;
-  int grid_width = ui->cell_size + ui->cell_padding;
+  int32_t thumb_size = ui->cell_size - ui->cell_padding;
+  int32_t grid_width = ui->cell_size + ui->cell_padding;
 
-  int rows = (ui->media_list->count + ui->grid_columns - 1) / ui->grid_columns;
+  int32_t rows = (ui->media_list->count + ui->grid_columns - 1) / ui->grid_columns;
 
-  int start_row = ui->scroll_offset / grid_width;
-  int end_row = start_row + (window_height / grid_width) + 2;
+  int32_t start_row = ui->scroll_offset / grid_width;
+  int32_t end_row = start_row + (window_height / grid_width) + 2;
 
   if (end_row > rows)
     end_row = rows;
 
-  for (int row = start_row; row < end_row; row++) {
-    for (int col = 0; col < ui->grid_columns; col++) {
-      int index = row * ui->grid_columns + col;
+  for (int32_t row = start_row; row < end_row; row++) {
+    for (int32_t col = 0; col < ui->grid_columns; col++) {
+      int32_t index = row * ui->grid_columns + col;
       if (index >= ui->media_list->count)
         break;
 
-      int x = ui->grid_offset_x + col * grid_width + ui->cell_padding;
-      int y = row * grid_width + ui->cell_padding - ui->scroll_offset;
+      int32_t x = ui->grid_offset_x + col * grid_width + ui->cell_padding;
+      int32_t y = row * grid_width + ui->cell_padding - ui->scroll_offset;
 
       SDL_FRect cell_rect = {(float)x, (float)y, (float)thumb_size,
                              (float)thumb_size};

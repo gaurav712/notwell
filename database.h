@@ -5,10 +5,11 @@
 #include <limits.h>
 #include <sqlite3.h>
 #include <stdbool.h>
+#include <stdint.h>
 
-#ifndef PATH_MAX
-#define PATH_MAX 4096
-#endif
+#define SUPPORTED_IMAGE_EXTENSIONS                                             \
+  {"jpg", "jpeg", "png", "bmp", "tiff", "tif", "gif", "nef",                   \
+   "arw", "crw",  "dng", "cr2", "orf",  "rw2", NULL}
 
 typedef struct {
   int id;
@@ -23,8 +24,8 @@ typedef struct {
 
 typedef struct {
   MediaItem *items;
-  int count;
-  int capacity;
+  int32_t count;
+  int32_t capacity;
 } MediaList;
 
 sqlite3 *db_open(const char *path);

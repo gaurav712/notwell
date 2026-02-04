@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -O3 -std=c99 $(shell pkg-config --cflags sdl3 sdl3-image sdl3-ttf sqlite3 libexif)
+CFLAGS = -Wall -Wextra -Werror -O3 -std=c99 $(shell pkg-config --cflags sdl3 sdl3-image sdl3-ttf sqlite3 libexif)
 LDFLAGS = $(shell pkg-config --libs sdl3 sdl3-image sdl3-ttf sqlite3 libexif libraw) -lpthread -lstdc++
 
 TARGET = notwell

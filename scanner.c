@@ -18,7 +18,7 @@
  * @param list The FileList to populate with found files.
  * @param error_count Pointer to an integer to count errors.
  */
-static void scan_recursive(const char *path, FileList *list, int *error_count) {
+static void scan_recursive(const char *path, FileList *list, int32_t *error_count) {
   DIR *dir = opendir(path);
   if (!dir) {
     (*error_count)++;
@@ -78,7 +78,7 @@ FileList *scan_directory(const char *root_path) {
   list->files = malloc(sizeof(char *) * list->capacity);
   list->count = 0;
 
-  int error_count = 0;
+  int32_t error_count = 0;
   scan_recursive(root_path, list, &error_count);
 
   if (error_count > 0) {
@@ -95,7 +95,7 @@ FileList *scan_directory(const char *root_path) {
  */
 void file_list_free(FileList *list) {
   if (list) {
-    for (int i = 0; i < list->count; i++) {
+    for (int32_t i = 0; i < list->count; i++) {
       free(list->files[i]);
     }
     free(list->files);

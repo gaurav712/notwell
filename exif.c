@@ -81,13 +81,13 @@ static int64_t get_capture_time_from_raw(const char *filepath) {
  * @param height Pointer to store the height.
  * @return true on success, false on failure.
  */
-static bool get_dimensions_from_raw(const char *filepath, int *width,
-                                    int *height) {
+static bool get_dimensions_from_raw(const char *filepath, int32_t *width,
+                                    int32_t *height) {
   libraw_data_t *libraw = libraw_init(0);
   if (!libraw)
     return false;
 
-  int ret = libraw_open_file(libraw, filepath);
+  int32_t ret = libraw_open_file(libraw, filepath);
 
   if (ret != LIBRAW_SUCCESS) {
     libraw_recycle(libraw);
@@ -108,8 +108,8 @@ static bool get_dimensions_from_raw(const char *filepath, int *width,
  * @param height Pointer to store the height.
  * @return true on success, false on failure.
  */
-static bool get_dimensions_from_jpeg(const char *filepath, int *width,
-                                     int *height) {
+static bool get_dimensions_from_jpeg(const char *filepath, int32_t *width,
+                                     int32_t *height) {
   FILE *file = fopen(filepath, "rb");
   if (!file)
     return false;
@@ -125,7 +125,7 @@ static bool get_dimensions_from_jpeg(const char *filepath, int *width,
   *width = 0;
   *height = 0;
 
-  int i = 2;
+  int32_t i = 2;
   while (i < size - 8) {
     if (data[i] == 0xFF && data[i + 1] == 0xC0) {
       *height = (data[i + 5] << 8) | data[i + 6];
@@ -170,7 +170,7 @@ int64_t get_capture_time_from_file(const char *filepath) {
  * @param height Pointer to store the height.
  * @return true on success, false on failure.
  */
-bool get_image_dimensions(const char *filepath, int *width, int *height) {
+bool get_image_dimensions(const char *filepath, int32_t *width, int32_t *height) {
   const char *filename = strrchr(filepath, '/');
   if (!filename)
     filename = filepath;

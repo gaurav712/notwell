@@ -72,17 +72,15 @@ static bool is_image_file(const char *filepath) {
   if (!ext)
     return false;
   ext++;
-  const char *image_exts[] = {"jpg", "jpeg", "png", "bmp", "tiff",
-                              "tif", "gif",  "nef", "arw", "crw",
-                              "dng", "cr2",  "orf", "rw2", NULL};
-  for (int i = 0; image_exts[i]; i++) {
+  const char *image_exts[] = SUPPORTED_IMAGE_EXTENSIONS;
+  for (int32_t i = 0; image_exts[i]; i++) {
     if (SDL_strcasecmp(ext, image_exts[i]) == 0)
       return true;
   }
   return false;
 }
 
-SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
+SDL_AppResult SDL_AppInit(void **appstate, int32_t argc, char *argv[]) {
   (void)appstate;
   SDL_SetAppMetadata(APP_NAME, APP_VERSION, APP_IDENTIFIER);
 
