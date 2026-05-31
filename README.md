@@ -1,3 +1,5 @@
+> **Note:** This project is moved to Codeberg: https://codeberg.org/gaurav712/notwell
+
 # notwell
 
 A simple photo culling application using SDL3 and libraw
@@ -27,4 +29,3 @@ To clean up build artifacts:
 ```sh
 make clean
 ```
-
